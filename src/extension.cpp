@@ -109,7 +109,11 @@ bool CVScriptExtension::SDK_OnMetamodLoad(ISmmAPI *ismm, char *error, size_t max
 {
 	gpGlobals = ismm->GetCGlobals();
 
+#if defined MAPBASE_VSCRIPT
+	GET_V_IFACE_CURRENT(GetServerFactory, m_pScriptManager, IScriptManager, VSCRIPT_INTERFACE_VERSION);
+#else
 	GET_V_IFACE_CURRENT(GetEngineFactory, m_pScriptManager, IScriptManager, VSCRIPT_INTERFACE_VERSION);
+#endif
 
 	SH_ADD_HOOK(IScriptManager, CreateVM, m_pScriptManager, SH_MEMBER(this, &CVScriptExtension::Hook_CreateVM), true);
 	SH_ADD_HOOK(IScriptManager, DestroyVM, m_pScriptManager, SH_MEMBER(this, &CVScriptExtension::Hook_DestroyVM), false);

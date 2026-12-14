@@ -59,7 +59,12 @@ public:
 		void *pContext,
 		ScriptVariant_t *pArguments,
 		int nArguments,
+#if defined MAPBASE_VSCRIPT
+		ScriptVariant_t *pReturn,
+		ScriptVariantTemporaryStorage_t &temporaryReturnStorage);
+#else
 		ScriptVariant_t *pReturn);
+#endif
 
 private:
 	void RegisterGlobalWithVM(RegisteredFunction *pReg, IScriptVM *pVM);

@@ -72,7 +72,13 @@ HSCRIPT ReadVariantHScript(const ScriptVariant_t &variant)
 
 CBaseHandle ReadVariantEHandle(const ScriptVariant_t &variant)
 {
+#if defined MAPBASE_VSCRIPT
+	CBaseHandle handle;
+	handle.UnsafeFromIndex(variant.m_hEntity);
+	return handle;
+#else
 	return static_cast<CBaseHandle>(variant);
+#endif
 }
 
 int ReadVariantString(const ScriptVariant_t &variant, char *buffer, int maxlen)
