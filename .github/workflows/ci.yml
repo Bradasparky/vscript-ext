@@ -2,9 +2,14 @@ name: Build Extension
 
 on:
   push:
-    branches: [master]
+    branches: 
+      - master
   pull_request:
-    branches: [master]
+    branches: 
+      - master
+  workflow_dispatch:
+    branches: 
+      - master
 
 jobs:
   build:
@@ -19,15 +24,8 @@ jobs:
         build:
           - os: ubuntu-latest
             container: ghcr.io/alliedmodders/build-containers/debian11-clang22:latest
-            target: x86
-            platform: linux32
-          - os: ubuntu-latest
-            container: ghcr.io/alliedmodders/build-containers/debian11-clang22:latest
             target: x86_64
             platform: linux64
-          - os: windows-latest
-            target: x86
-            platform: win32
           - os: windows-latest
             target: x86_64
             platform: win64
@@ -46,9 +44,14 @@ jobs:
       - name: Checkout hl2sdks
         shell: bash
         run: |
-          for sdk in tf2 css hl2dm dods; do
-            git clone --depth 1 --branch $sdk https://github.com/alliedmodders/hl2sdk cache/hl2sdk-$sdk
-          done
+          git clone --depth 1 --branch tf2 https://github.com/alliedmodders/hl2sdk cache/hl2sdk-tf2
+          git clone --depth 1 --branch mapbase-mp-2025 https://github.com/mapbase-source/source-sdk-2013 cache/hl2sdk-mapbase2025
+          cp cache/hl2sdk-tf2/lib/public/x64/mathlib.lib cache/hl2sdk-mapbase2025/src/lib/public/x64/
+          cp cache/hl2sdk-tf2/lib/public/x64/tier1.lib cache/hl2sdk-mapbase2025/src/lib/public/x64/
+          cp cache/hl2sdk-tf2/lib/public/linux64/mathlib.a cache/hl2sdk-mapbase2025/src/lib/public/linux64/
+          cp cache/hl2sdk-tf2/lib/public/linux64/tier1.a cache/hl2sdk-mapbase2025/src/lib/public/linux64/
+          cp cache/hl2sdk-tf2/lib/public/linux64/libtier0_srv.so cache/hl2sdk-mapbase2025/src/lib/public/linux64/
+          cp cache/hl2sdk-tf2/lib/public/linux64/libvstdlib_srv.so cache/hl2sdk-mapbase2025/src/lib/public/linux64/
 
       - name: Checkout AMBuild
         uses: actions/checkout@v7
@@ -85,7 +88,7 @@ jobs:
           git config --global --add safe.directory "$(pwd)"
           mkdir -p build && cd build
           python3 ../configure.py \
-            --sdk=tf2,css,hl2dm,dods \
+            --sdk=mapbase2025 \
             --mms-path="../cache/metamod-source" \
             --sm-path="../cache/sourcemod" \
             --sdk-root="../cache" \
@@ -135,12 +138,10 @@ jobs:
         if: steps.version.outputs.exists == 'false'
         shell: bash
         run: |
-          for dir in VScript-sm*-linux32; do
-            sm="${dir#VScript-}"; sm="${sm%-linux32}"
+          for dir in VScript-sm*-linux64; do
+            sm="${dir#VScript-}"; sm="${sm%-linux64}"
             mkdir "VScript-$sm-linux" "VScript-$sm-windows"
-            cp -r "VScript-$sm-linux32"/* "VScript-$sm-linux/"
             cp -r "VScript-$sm-linux64"/* "VScript-$sm-linux/"
-            cp -r "VScript-$sm-win32"/* "VScript-$sm-windows/"
             cp -r "VScript-$sm-win64"/* "VScript-$sm-windows/"
             tar -czf "VScript-$sm-linux.tar.gz" -C "VScript-$sm-linux" .
             (cd "VScript-$sm-windows" && zip -r "../VScript-$sm-windows.zip" .)
