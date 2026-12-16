@@ -2,16 +2,13 @@
 
 A SourceMod extension that bridges **SourcePawn** and **VScript**, giving plugins full access to the scripting VM.
 
-This extension is compiled against official [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013) headers and requires no gamedata.
+This extension is compiled against [Mapbase 2025](https://github.com/mapbase-source/source-sdk-2013) headers and requires no gamedata.
 
-Supported Games:
+Supported Mods:
 
-* Team Fortress 2
-* Counter-Strike: Source
-* Half-Life 2: Deathmatch
-* Day of Defeat: Source
+* Team Fortress 2 Classified
 
-The extension runs on both Linux and Windows, and supports both 64-bit and 32-bit servers.
+The extension runs on both Linux and Windows, and only supports 64-bit servers.
 
 ## Examples
 
@@ -352,11 +349,27 @@ void ReadScriptScope(int entity)
 
 Requires [AMBuild](https://github.com/alliedmodders/ambuild).
 
+Clone these into a folder to use as your sdk-root for building
 ```bash
-git clone --recursive https://github.com/Mikusch/vscript-ext
+git clone --recursive --branch tf2 https://github.com/alliedmodders/hl2sdk hl2sdk-tf2
+git clone --recursive --branch mapbase-mp-2025 https://github.com/mapbase-source/source-sdk-2013 hl2sdk-mapbase2025
+```
+Copy required libs from hl2sdk-tf2 to hl2sdk-mapbase2025
+```bash
+cp hl2sdk-tf2/lib/public/x64/mathlib.lib hl2sdk-mapbase2025/src/lib/public/x64/
+cp hl2sdk-tf2/lib/public/x64/tier1.lib hl2sdk-mapbase2025/src/lib/public/x64/
+cp hl2sdk-tf2/lib/public/linux64/mathlib.a hl2sdk-mapbase2025/src/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/linux64/tier1.a hl2sdk-mapbase2025/src/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/linux64/libtier0_srv.so hl2sdk-mapbase2025/src/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/linux64/libvstdlib_srv.so hl2sdk-mapbase2025/src/lib/public/linux64/
+```
+Clone vscript-ext into a separate folder and set --sdk-root to your hl2sdk-mapbase2025
+```bash
+git clone --recursive https://github.com/Bradasparky/vscript-ext
+git submodule update --init --recursive
 mkdir build && cd build
 python3 ../configure.py \
-  --sdk=tf2 \
+  --sdk=mapbase2025 \
   --mms-path=/path/to/metamod-source \
   --sm-path=/path/to/sourcemod \
   --sdk-root=/path/to/hl2sdks
