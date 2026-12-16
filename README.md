@@ -2,7 +2,7 @@
 
 A SourceMod extension that bridges **SourcePawn** and **VScript**, giving plugins full access to the scripting VM.
 
-This extension is compiled against [Mapbase 2025](https://github.com/mapbase-source/source-sdk-2013) headers and requires no gamedata.
+This extension is compiled against [Mapbase 2025](https://github.com/mapbase-source/source-sdk-2013/tree/mapbase-mp-2025) headers and requires no gamedata.
 
 Supported Mods:
 
@@ -349,12 +349,16 @@ void ReadScriptScope(int entity)
 
 Requires [AMBuild](https://github.com/alliedmodders/ambuild).
 
-Clone these into a folder to use as your sdk-root for building
+1. Create a folder to target as the sdk-root
+```bash
+mkdir hl2sdks && cd hl2sdks
+```
+2. Clone these sdks into the folder you created side by side
 ```bash
 git clone --recursive --branch tf2 https://github.com/alliedmodders/hl2sdk hl2sdk-tf2
 git clone --recursive --branch mapbase-mp-2025 https://github.com/mapbase-source/source-sdk-2013 hl2sdk-mapbase2025
 ```
-Copy required libs from hl2sdk-tf2 to hl2sdk-mapbase2025
+3. Copy required libs from `hl2sdk-tf2` to `hl2sdk-mapbase2025`
 ```bash
 cp hl2sdk-tf2/lib/public/x64/mathlib.lib hl2sdk-mapbase2025/src/lib/public/x64/
 cp hl2sdk-tf2/lib/public/x64/tier1.lib hl2sdk-mapbase2025/src/lib/public/x64/
@@ -363,10 +367,14 @@ cp hl2sdk-tf2/lib/public/linux64/tier1.a hl2sdk-mapbase2025/src/lib/public/linux
 cp hl2sdk-tf2/lib/public/linux64/libtier0_srv.so hl2sdk-mapbase2025/src/lib/public/linux64/
 cp hl2sdk-tf2/lib/public/linux64/libvstdlib_srv.so hl2sdk-mapbase2025/src/lib/public/linux64/
 ```
-Clone vscript-ext into a separate folder and set --sdk-root to your hl2sdk-mapbase2025
+4. Clone vscript-ext into a separate folder and update the submodule in `third_party/hl2sdk-manifests`
 ```bash
 git clone --recursive https://github.com/Bradasparky/vscript-ext
+cd vscript-ext
 git submodule update --init --recursive
+```
+5. Configure and build. Set `--sdk-root` to the `hl2sdks` folder you created above
+```bash
 mkdir build && cd build
 python3 ../configure.py \
   --sdk=mapbase2025 \
