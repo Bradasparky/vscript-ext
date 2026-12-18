@@ -349,31 +349,41 @@ void ReadScriptScope(int entity)
 
 Requires [AMBuild](https://github.com/alliedmodders/ambuild).
 
-1. Create a folder to target as the sdk-root
+1. Create a folder to target as the sdk-root named `hl2sdks`
 ```bash
 mkdir hl2sdks && cd hl2sdks
 ```
-2. Clone these sdks into the folder you created side by side
+2. Clone `sourcemod` and `metamod-source`. If you're compiling for `sourcemod` 1.12 (Extension v8) use `--branch 1.12-dev`
+```bash
+git clone --recursive https://github.com/alliedmodders/sourcemod
+git clone --recursive https://github.com/alliedmodders/metamod-source
+```
+3. Clone the `tf2` and `mapbase-mp-2025` sdks into your `hl2sdk` folder and move files out of `hl2sdk-mapbase2025/src`
 ```bash
 git clone --recursive --branch tf2 https://github.com/alliedmodders/hl2sdk hl2sdk-tf2
-git clone --recursive --branch mapbase-mp-2025 https://github.com/mapbase-source/source-sdk-2013 hl2sdk-mapbase2025
+git clone --no-checkout --branch mapbase-mp-2025 https://github.com/mapbase-source/source-sdk-2013 hl2sdk-mapbase2025
+cd hl2sdk-mapbase2025
+git sparse-checkout set src/
+git checkout
+mv src/* .
+cd ..
 ```
-3. Copy required libs from `hl2sdk-tf2` to `hl2sdk-mapbase2025`
+4. Copy required libs from `hl2sdk-tf2` to `hl2sdk-mapbase2025`
 ```bash
-cp hl2sdk-tf2/lib/public/x64/mathlib.lib hl2sdk-mapbase2025/src/lib/public/x64/
-cp hl2sdk-tf2/lib/public/x64/tier1.lib hl2sdk-mapbase2025/src/lib/public/x64/
-cp hl2sdk-tf2/lib/public/linux64/mathlib.a hl2sdk-mapbase2025/src/lib/public/linux64/
-cp hl2sdk-tf2/lib/public/linux64/tier1.a hl2sdk-mapbase2025/src/lib/public/linux64/
-cp hl2sdk-tf2/lib/public/linux64/libtier0_srv.so hl2sdk-mapbase2025/src/lib/public/linux64/
-cp hl2sdk-tf2/lib/public/linux64/libvstdlib_srv.so hl2sdk-mapbase2025/src/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/x64/mathlib.lib hl2sdk-mapbase2025/lib/public/x64/
+cp hl2sdk-tf2/lib/public/x64/tier1.lib hl2sdk-mapbase2025/lib/public/x64/
+cp hl2sdk-tf2/lib/public/linux64/mathlib.a hl2sdk-mapbase2025/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/linux64/tier1.a hl2sdk-mapbase2025/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/linux64/libtier0_srv.so hl2sdk-mapbase2025/lib/public/linux64/
+cp hl2sdk-tf2/lib/public/linux64/libvstdlib_srv.so hl2sdk-mapbase2025/lib/public/linux64/
 ```
-4. Clone vscript-ext into a separate folder and update the submodule in `third_party/hl2sdk-manifests`
+5. Clone vscript-ext into a separate folder and update the submodule in `third_party/hl2sdk-manifests`
 ```bash
 git clone --recursive https://github.com/Bradasparky/vscript-ext
 cd vscript-ext
 git submodule update --init --recursive
 ```
-5. Configure and build. Set `--sdk-root` to the `hl2sdks` folder you created above
+6. Configure and build. Set `--sdk-root` to the `hl2sdks` folder you created above
 ```bash
 mkdir build && cd build
 python3 ../configure.py \
